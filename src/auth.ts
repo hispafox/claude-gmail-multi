@@ -13,6 +13,39 @@ export interface AuthResult {
 }
 
 /**
+ * Opens the consent URL in the default browser. Best-effort: the URL is always printed
+ * first, so a failure here just means the user pastes it by hand.
+ *
+ * Windows goes through rundll32 rather than `cmd /c start` on purpose — `start` runs
+ * inside cmd.exe, which treats the `&` separating the OAuth query parameters as a command
+ * separator and truncates the URL.
+ */
+function openInBrowser(url: string): void {
+  let command: string;
+  let args: string[];
+  if (process.platform === 'win32') {
+    command = 'rundll32';
+    args = ['url.dll,FileProtocolHandler', url];
+  } else if (process.platform === 'darwin') {
+    command = 'open';
+    args = [url];
+  } else {
+    command = 'xdg-open';
+    args = [url];
+  }
+
+  try {
+    const child = spawn(command, args, { stdio: 'ignore', detached: true });
+    // A missing opener surfaces as an async 'error' event, not a throw. Without this
+    // listener Node would turn it into an unhandled error and kill the auth process.
+    child.on('error', () => {});
+    child.unref();
+  } catch {
+    // best-effort; the URL was printed above
+  }
+}
+
+/**
  * Loopback OAuth flow (RFC 8252): ephemeral localhost server captures the redirect,
  * exchanges the code, discovers the real email via getProfile, and persists the token
  * under the alias. Shared by the auth CLI and the add_account MCP tool.
@@ -69,11 +102,7 @@ export async function authorizeAccount(
   });
 
   log(`Authorize ${expectedEmail ?? `account "${alias}"`} in the browser (URL below if it didn't open):\n${authUrl}`);
-  try {
-    spawn('open', [authUrl], { stdio: 'ignore', detached: true }).unref();
-  } catch {
-    // browser open is best-effort; the URL was printed
-  }
+  openInBrowser(authUrl);
 
   try {
     const code = await codePromise;
