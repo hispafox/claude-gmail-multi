@@ -1,4 +1,4 @@
-import type { gmail_v1 } from 'googleapis';
+import type { gmail_v1 } from '@googleapis/gmail';
 
 export const MAX_BODY_CHARS = 4000;
 export const MAX_THREAD_CHARS = 25000;

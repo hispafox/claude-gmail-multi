@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { spawn } from 'node:child_process';
 import type { AddressInfo } from 'node:net';
-import { google } from 'googleapis';
+import { auth, gmail as gmailApi } from '@googleapis/gmail';
 import { loadClientCredentials, loadConfig, saveConfig, writeToken, dropClient } from './accounts.js';
 
 export const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.modify';
@@ -65,7 +65,7 @@ export async function authorizeAccount(
   const port = (server.address() as AddressInfo).port;
   const redirectUri = `http://127.0.0.1:${port}/callback`;
 
-  const client = new google.auth.OAuth2({
+  const client = new auth.OAuth2({
     clientId: creds.client_id,
     clientSecret: creds.client_secret,
     redirectUri,
@@ -115,7 +115,7 @@ export async function authorizeAccount(
     }
     client.setCredentials(tokens);
 
-    const gmail = google.gmail({ version: 'v1', auth: client });
+    const gmail = gmailApi({ version: 'v1', auth: client });
     const profile = await gmail.users.getProfile({ userId: 'me' });
     const email = profile.data.emailAddress ?? '';
     if (!email) throw new Error('Could not determine the authorized email address from the Gmail profile.');

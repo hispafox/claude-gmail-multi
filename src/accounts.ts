@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { google } from 'googleapis';
+import { auth } from '@googleapis/gmail';
 
-// Use googleapis' own OAuth2 client to avoid duplicate google-auth-library type copies.
-export type OAuth2Client = InstanceType<typeof google.auth.OAuth2>;
+// Use the Gmail package's own OAuth2 client to avoid duplicate google-auth-library type copies.
+export type OAuth2Client = InstanceType<typeof auth.OAuth2>;
 
 export const BASE_DIR = path.join(os.homedir(), '.gmail-mcp');
 export const CONFIG_PATH = path.join(BASE_DIR, 'config.json');
@@ -104,7 +104,7 @@ export function getClient(alias: string, entry: AccountEntry): OAuth2Client {
   }
   const stored = JSON.parse(fs.readFileSync(file, 'utf8')) as StoredToken;
 
-  const client = new google.auth.OAuth2({ clientId: creds.client_id, clientSecret: creds.client_secret });
+  const client = new auth.OAuth2({ clientId: creds.client_id, clientSecret: creds.client_secret });
   client.setCredentials({
     refresh_token: stored.refresh_token,
     access_token: stored.access_token,

@@ -29,6 +29,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "test": "npm run build && node --test test/*.test.js",
     "auth": "tsx src/auth-cli.ts",
     "start": "node dist/index.js",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js"
@@ -37,8 +38,8 @@
     "node": ">=20"
   },
   "dependencies": {
+    "@googleapis/gmail": "^22.2.0",
     "@modelcontextprotocol/sdk": "^1.29.0",
-    "googleapis": "^173.0.0",
     "nodemailer": "^8.0.11",
     "zod": "^4.4.3"
   },

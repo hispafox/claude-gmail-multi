@@ -1,4 +1,6 @@
-import { google, gmail_v1 } from 'googleapis';
+// Only the Gmail client: the full 'googleapis' package loads every Google API at startup
+// (917 files), which on a cold disk takes longer than the MCP client waits.
+import { gmail, gmail_v1 } from '@googleapis/gmail';
 import { getClient, resolveAccount, dropClient } from './accounts.js';
 
 export interface AccountContext {
@@ -10,7 +12,7 @@ export interface AccountContext {
 export function gmailFor(accountParam: string): AccountContext {
   const { alias, entry } = resolveAccount(accountParam);
   const client = getClient(alias, entry);
-  return { alias, email: entry.email, gmail: google.gmail({ version: 'v1', auth: client }) };
+  return { alias, email: entry.email, gmail: gmail({ version: 'v1', auth: client }) };
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
